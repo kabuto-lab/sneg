@@ -41,7 +41,6 @@ type HeroSlide =
 
 const keptVideo = HERO_VIDEOS[1];
 const DESKTOP_QUERY = "(min-width: 768px)";
-const TRIPTYCH_HOLD_MS = 5200;
 
 function useIsDesktop() {
   return useSyncExternalStore(
@@ -87,63 +86,30 @@ function HeroArrows({ onPrev, onNext }: { onPrev: () => void; onNext: () => void
 }
 
 function DesktopStage({ live }: { live: boolean }) {
-  const [beat, setBeat] = useState<0 | 1>(0);
   const videoRef = useRef<HTMLVideoElement>(null);
-
-  useEffect(() => {
-    if (!live || beat !== 0) return;
-    const id = window.setTimeout(() => setBeat(1), TRIPTYCH_HOLD_MS);
-    return () => window.clearTimeout(id);
-  }, [live, beat]);
 
   useEffect(() => {
     const el = videoRef.current;
     if (!el) return;
-    if (!live || beat !== 1) {
+    if (!live) {
       el.pause();
       return;
     }
-    el.currentTime = 0;
     const play = el.play();
     if (play && typeof play.catch === "function") play.catch(() => {});
-  }, [live, beat]);
+  }, [live]);
 
   return (
     <div className="absolute inset-0 hidden md:block">
-      <div
-        className={`absolute inset-0 flex gap-0.5 transition-opacity duration-1000 ease-out motion-reduce:transition-none ${
-          beat === 1 ? "pointer-events-none opacity-0" : "opacity-100"
-        }`}
-      >
-        {HERO_PHOTOS.map((src) => (
-          <div key={src} className="relative h-full min-w-0 flex-1">
-            <Image
-              src={src}
-              alt=""
-              fill
-              sizes="33vw"
-              quality={92}
-              priority
-              className="object-cover object-center"
-            />
-          </div>
-        ))}
-      </div>
       <video
         ref={videoRef}
-        className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ease-out motion-reduce:transition-none ${
-          beat === 1 ? "opacity-100" : "pointer-events-none opacity-0"
-        }`}
+        className="absolute inset-0 h-full w-full object-cover"
         src={keptVideo.src}
         poster={keptVideo.poster}
         muted
         playsInline
         loop
         preload={live ? "auto" : "none"}
-      />
-      <HeroArrows
-        onPrev={() => setBeat((beat) => (beat === 0 ? 1 : 0))}
-        onNext={() => setBeat((beat) => (beat === 0 ? 1 : 0))}
       />
     </div>
   );

@@ -26,22 +26,13 @@ export const NewYear: FC = () => {
     </p>
 
     <div className="mx-auto grid max-w-275 grid-cols-1 items-center gap-10 md:grid-cols-[0.85fr_1.15fr] md:gap-16">
-      <div className="relative mx-auto w-full max-w-90 pr-7 pb-7 md:mx-0 md:max-w-none">
-        <div className="relative aspect-4/5 overflow-hidden rounded-[10px] shadow-[0_24px_60px_-20px_rgba(0,0,0,.6)]">
+      <div className="relative mx-auto w-full max-w-90 md:mx-0 md:max-w-none">
+        <div className="relative aspect-[9/16] overflow-hidden rounded-[10px] shadow-[0_24px_60px_-20px_rgba(0,0,0,.6)]">
           <Image
-            src="/new-year/maxresdefault.avif"
+            src="/new-year/party-9x16.avif"
             alt={t.newYear.heading}
             fill
             sizes="(min-width: 768px) 40vw, 90vw"
-            className="object-cover"
-          />
-        </div>
-        <div className="absolute right-0 bottom-0 aspect-4/3 w-[58%] overflow-hidden rounded-lg border-[3px] border-background shadow-[0_16px_40px_-14px_rgba(0,0,0,.65)]">
-          <Image
-            src="/new-year/maxresdefault-1.avif"
-            alt={t.newYear.heading}
-            fill
-            sizes="(min-width: 768px) 24vw, 60vw"
             className="object-cover"
           />
         </div>

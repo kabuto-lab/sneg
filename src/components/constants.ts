@@ -85,15 +85,15 @@ export const HERO_VIDEOS = [
 ] as const;
 
 export const HERO_PHOTOS = [
-  "/hero/magnific_cpyQKsa0eP.webp",
-  "/hero/magnific_cpyuy520eP.webp",
-  "/hero/magnific_huWSJrCvqL.webp",
+  "/hero/magnific_cpyQKsa0eP.avif",
+  "/hero/magnific_cpyuy520eP.avif",
+  "/hero/magnific_huWSJrCvqL.avif",
 ];
 
 /** Press/touch reveal over hero photos (desktop 16×9 + mobile 9×16). */
 export const HERO_PHOTO_PRESS = {
-  desktop: "/hero/magnific_xShnl2tjfW-16x9.webp",
-  mobile: "/hero/magnific_xShnl2tjfW-9x16.webp",
+  desktop: "/hero/magnific_xShnl2tjfW-16x9.avif",
+  mobile: "/hero/magnific_xShnl2tjfW-9x16.avif",
 } as const;
 
 export const GIFT_PHOTOS = [
