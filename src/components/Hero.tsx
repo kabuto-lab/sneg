@@ -7,6 +7,7 @@ import {
   useEffect,
   useRef,
   useState,
+  useSyncExternalStore,
   type CSSProperties,
   type PointerEvent as ReactPointerEvent,
 } from "react";
@@ -25,7 +26,6 @@ const SNOWFLAKES = Array.from({ length: 34 }, (_, i) => ({
   delay: i * 0.28,
 }));
 
-const HERO_EDGE = "max(56px, calc(50% - 668px))";
 const PHOTO_INTERVAL_MS = 6000;
 const TRANSITION_MS = 1200;
 
@@ -40,6 +40,20 @@ type HeroSlide =
   | { kind: "image"; src: string; blur: string; key: string };
 
 const keptVideo = HERO_VIDEOS[1];
+const DESKTOP_QUERY = "(min-width: 768px)";
+const TRIPTYCH_HOLD_MS = 5200;
+
+function useIsDesktop() {
+  return useSyncExternalStore(
+    (onChange) => {
+      const mq = window.matchMedia(DESKTOP_QUERY);
+      mq.addEventListener("change", onChange);
+      return () => mq.removeEventListener("change", onChange);
+    },
+    () => window.matchMedia(DESKTOP_QUERY).matches,
+    () => false,
+  );
+}
 
 const SLIDES: HeroSlide[] = [
   { kind: "image", src: HERO_PHOTOS[0], blur: HERO_BLURS[0], key: "img-0" },
@@ -53,8 +67,91 @@ const SLIDES: HeroSlide[] = [
   { kind: "image", src: HERO_PHOTOS[2], blur: HERO_BLURS[2], key: "img-2" },
 ];
 
+function HeroArrows({ onPrev, onNext }: { onPrev: () => void; onNext: () => void }) {
+  const buttonClass =
+    "flex size-11 cursor-pointer items-center justify-center border-0 bg-transparent text-foreground/80 transition-colors duration-300 hover:text-accent-light";
+  return (
+    <div
+      className="absolute bottom-8 left-1/2 z-30 flex -translate-x-1/2 items-center gap-4"
+      role="group"
+      aria-label="Слайды"
+    >
+      <button type="button" aria-label="Предыдущий слайд" onClick={onPrev} className={buttonClass}>
+        <ChevronLeft size={28} strokeWidth={1.6} />
+      </button>
+      <button type="button" aria-label="Следующий слайд" onClick={onNext} className={buttonClass}>
+        <ChevronRight size={28} strokeWidth={1.6} />
+      </button>
+    </div>
+  );
+}
+
+function DesktopStage({ live }: { live: boolean }) {
+  const [beat, setBeat] = useState<0 | 1>(0);
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    if (!live || beat !== 0) return;
+    const id = window.setTimeout(() => setBeat(1), TRIPTYCH_HOLD_MS);
+    return () => window.clearTimeout(id);
+  }, [live, beat]);
+
+  useEffect(() => {
+    const el = videoRef.current;
+    if (!el) return;
+    if (!live || beat !== 1) {
+      el.pause();
+      return;
+    }
+    el.currentTime = 0;
+    const play = el.play();
+    if (play && typeof play.catch === "function") play.catch(() => {});
+  }, [live, beat]);
+
+  return (
+    <div className="absolute inset-0 hidden md:block">
+      <div
+        className={`absolute inset-0 flex gap-0.5 transition-opacity duration-1000 ease-out motion-reduce:transition-none ${
+          beat === 1 ? "pointer-events-none opacity-0" : "opacity-100"
+        }`}
+      >
+        {HERO_PHOTOS.map((src) => (
+          <div key={src} className="relative h-full min-w-0 flex-1">
+            <Image
+              src={src}
+              alt=""
+              fill
+              sizes="33vw"
+              quality={92}
+              priority
+              className="object-cover object-center"
+            />
+          </div>
+        ))}
+      </div>
+      <video
+        ref={videoRef}
+        className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ease-out motion-reduce:transition-none ${
+          beat === 1 ? "opacity-100" : "pointer-events-none opacity-0"
+        }`}
+        src={keptVideo.src}
+        poster={keptVideo.poster}
+        muted
+        playsInline
+        loop
+        preload={live ? "auto" : "none"}
+      />
+      <HeroArrows
+        onPrev={() => setBeat((beat) => (beat === 0 ? 1 : 0))}
+        onNext={() => setBeat((beat) => (beat === 0 ? 1 : 0))}
+      />
+    </div>
+  );
+}
+
 export const Hero: FC = () => {
   const { t } = useLanguage();
+  const desktop = useIsDesktop();
   const [current, setCurrent] = useState(0);
   const [incomingIndex, setIncomingIndex] = useState<number | null>(null);
   const [isTransitioning, setTransitioning] = useState(false);
@@ -143,12 +240,12 @@ export const Hero: FC = () => {
   }, [goToRaw]);
 
   useEffect(() => {
-    if (SLIDES[current]?.kind === "video" || photoPressed) return;
+    if (desktop || SLIDES[current]?.kind === "video" || photoPressed) return;
     const id = window.setTimeout(() => {
       goTo((current + 1) % SLIDES.length);
     }, PHOTO_INTERVAL_MS);
     return () => window.clearTimeout(id);
-  }, [current, goTo, photoPressed]);
+  }, [desktop, current, goTo, photoPressed]);
 
   useEffect(() => {
     if (SLIDES[current]?.kind === "video") releasePhotoPress();
@@ -157,14 +254,14 @@ export const Hero: FC = () => {
   useEffect(() => {
     const el = videoRef.current;
     if (!el) return;
-    if (SLIDES[current]?.kind === "video") {
+    if (!desktop && SLIDES[current]?.kind === "video") {
       el.currentTime = 0;
       const play = el.play();
       if (play && typeof play.catch === "function") play.catch(() => {});
     } else {
       el.pause();
     }
-  }, [current]);
+  }, [desktop, current]);
 
   useEffect(() => {
     const el = videoRef.current;
@@ -175,7 +272,8 @@ export const Hero: FC = () => {
 
   return (
     <div className="relative h-dvh min-h-[100dvh] w-full overflow-hidden bg-background">
-      <div>
+      <DesktopStage live={desktop} />
+      <div className="md:hidden absolute inset-0">
         {SLIDES.map((slide, i) => (
           <div
             key={slide.key}
@@ -336,46 +434,11 @@ export const Hero: FC = () => {
         </div>
       </div>
 
-      <div
-        className="absolute right-5 bottom-11 z-30 flex items-end gap-2.5 md:right-(--hero-edge)"
-        style={{ ["--hero-edge" as string]: HERO_EDGE }}
-      >
-        {SLIDES.map((slide, i) => (
-          <button
-            key={`dot-${slide.key}`}
-            type="button"
-            aria-label={`Слайд ${i + 1}`}
-            onClick={() => goTo(i)}
-            className={`w-1 cursor-pointer rounded-b-xs border-0 p-0 transition-[height,background,box-shadow] duration-500 ease-out ${
-              current === i
-                ? "bg-linear-to-b from-accent to-accent-light shadow-[0_0_12px_var(--accent)]"
-                : "bg-linear-to-b from-foreground/25 to-foreground/50 hover:from-foreground/40 hover:to-foreground/70"
-            }`}
-            style={{ height: current === i ? 30 : 16 }}
-          />
-        ))}
-      </div>
-
-      <div
-        className="absolute right-5 bottom-25 z-30 flex gap-2.5 md:right-(--hero-edge)"
-        style={{ ["--hero-edge" as string]: HERO_EDGE }}
-      >
-        <button
-          type="button"
-          aria-label="Предыдущий слайд"
-          onClick={() => goTo((current - 1 + SLIDES.length) % SLIDES.length)}
-          className="flex h-9.5 w-9.5 cursor-pointer items-center justify-center rounded-full border border-foreground/25 bg-background/40 text-foreground transition-colors duration-300 hover:border-accent-light/60 hover:bg-background/70 hover:text-accent-light"
-        >
-          <ChevronLeft size={16} strokeWidth={1.8} />
-        </button>
-        <button
-          type="button"
-          aria-label="Следующий слайд"
-          onClick={() => goTo((current + 1) % SLIDES.length)}
-          className="flex h-9.5 w-9.5 cursor-pointer items-center justify-center rounded-full border border-foreground/25 bg-background/40 text-foreground transition-colors duration-300 hover:border-accent-light/60 hover:bg-background/70 hover:text-accent-light"
-        >
-          <ChevronRight size={16} strokeWidth={1.8} />
-        </button>
+      <div className="md:hidden">
+        <HeroArrows
+          onPrev={() => goTo((current - 1 + SLIDES.length) % SLIDES.length)}
+          onNext={() => goTo((current + 1) % SLIDES.length)}
+        />
       </div>
     </div>
   );

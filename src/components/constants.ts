@@ -20,6 +20,8 @@ export const VACANCIES_HREF = "/vacancies";
 
 export const SALON_PHOTOS = [
   [
+    "/salons/soho/a1.avif",
+    "/salons/soho/a2.avif",
     "/salons/soho/1.avif",
     "/salons/soho/2.avif",
     "/salons/soho/3.avif",
@@ -28,6 +30,8 @@ export const SALON_PHOTOS = [
     "/salons/soho/6.avif",
   ],
   [
+    "/salons/barbie/a1.avif",
+    "/salons/barbie/a2.avif",
     "/salons/barbie/1.avif",
     "/salons/barbie/2.avif",
     "/salons/barbie/3.avif",
@@ -36,6 +40,9 @@ export const SALON_PHOTOS = [
     "/salons/barbie/6.avif",
   ],
   [
+    "/salons/imperium/a1.avif",
+    "/salons/imperium/a2.avif",
+    "/salons/imperium/a3.avif",
     "/salons/imperium/1.webp",
     "/salons/imperium/2.webp",
     "/salons/imperium/3.webp",
@@ -44,6 +51,8 @@ export const SALON_PHOTOS = [
     "/salons/imperium/6.webp",
   ],
   [
+    "/salons/vanilia/a1.avif",
+    "/salons/vanilia/a2.avif",
     "/salons/vanilia/1.avif",
     "/salons/vanilia/2.avif",
     "/salons/vanilia/3.avif",
@@ -52,6 +61,8 @@ export const SALON_PHOTOS = [
     "/salons/vanilia/6.avif",
   ],
   [
+    "/salons/nebesa/a1.avif",
+    "/salons/nebesa/a2.avif",
     "/salons/nebesa/1.avif",
     "/salons/nebesa/2.avif",
     "/salons/nebesa/3.avif",
