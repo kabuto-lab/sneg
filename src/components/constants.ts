@@ -75,9 +75,9 @@ export const HERO_VIDEOS = [
 ] as const;
 
 export const HERO_PHOTOS = [
-  "/hero/magnific_6AXn595iJO.avif",
-  "/hero/magnific_xSZ7mqtjfW.avif",
-  "/hero/magnific_Eb7kDkAuuO.avif",
+  "/hero/magnific_cpyQKsa0eP.avif",
+  "/hero/magnific_cpyuy520eP.avif",
+  "/hero/magnific_huWSJrCvqL.avif",
 ];
 
 export const GIFT_PHOTOS = [

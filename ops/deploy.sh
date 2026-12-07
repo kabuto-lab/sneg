@@ -64,7 +64,7 @@ if [[ ! -f "$RELEASE/.release-ready" ]]; then
         kill -0 "$PROBE_PID"
         sleep 1
     done
-    for path in / /vacancies /snegurochka-white.svg /hero/magnific_6AXn595iJO.avif; do
+    for path in / /vacancies /snegurochka-white.svg /hero/magnific_cpyQKsa0eP.avif; do
         curl --max-time 15 -fsS -H 'Host: snegurochkimoscow.com' "http://127.0.0.1:$PROBE_PORT$path" -o /dev/null
     done
     cleanup
