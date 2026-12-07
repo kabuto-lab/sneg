@@ -177,18 +177,17 @@ export const Hero: FC = () => {
                 onEnded={() => goToRaw((i + 1) % SLIDES.length)}
               />
             ) : (
-              <div className="absolute inset-[-4%] animate-[kenburns_20s_ease-in-out_infinite_alternate]">
-                <Image
-                  src={slide.src}
-                  alt=""
-                  fill
-                  sizes="100vw"
-                  className="object-cover"
-                  priority={i === 0}
-                  placeholder="blur"
-                  blurDataURL={slide.blur}
-                />
-              </div>
+              <Image
+                src={slide.src}
+                alt=""
+                fill
+                sizes="100vw"
+                quality={92}
+                className="object-cover object-[center_18%]"
+                priority={i === 0}
+                placeholder="blur"
+                blurDataURL={slide.blur}
+              />
             )}
             <div
               className="absolute inset-0"
