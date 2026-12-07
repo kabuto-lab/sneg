@@ -10,7 +10,6 @@ export const NAV_HREFS = [
   "https://5massage.com/",
   "/#lounge",
   "/#vip",
-  "/#programs",
 ];
 
 export function isExternalNavHref(href: string): boolean {

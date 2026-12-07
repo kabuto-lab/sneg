@@ -121,7 +121,7 @@ export interface Translation {
 export const TRANSLATIONS: Record<LangCode, Translation> = {
   ru: {
     nav: {
-      links: ["Сертификаты", "Lounge", "VIP", "Программы"],
+      links: ["Сертификаты", "Lounge", "VIP"],
       vacancies: "Вакансии",
       cta: "Записаться",
       openMenu: "Открыть меню",
@@ -344,7 +344,7 @@ export const TRANSLATIONS: Record<LangCode, Translation> = {
       ],
     },
     footer: {
-      links: ["Сертификаты", "Lounge", "VIP", "Программы"],
+      links: ["Сертификаты", "Lounge", "VIP"],
       copyright:
         "© 2026. Сезонное предложение сети салонов. Не является услугой интимного характера. 18+",
       ageBadge: "18+",
@@ -388,7 +388,7 @@ export const TRANSLATIONS: Record<LangCode, Translation> = {
   },
   en: {
     nav: {
-      links: ["Certificates", "Lounge", "VIP", "Programs"],
+      links: ["Certificates", "Lounge", "VIP"],
       vacancies: "Careers",
       cta: "Book now",
       openMenu: "Open menu",
@@ -603,7 +603,7 @@ export const TRANSLATIONS: Record<LangCode, Translation> = {
       ],
     },
     footer: {
-      links: ["Certificates", "Lounge", "VIP", "Programs"],
+      links: ["Certificates", "Lounge", "VIP"],
       copyright:
         "© 2026. A seasonal offer from our salon network. Not an intimate service. 18+",
       ageBadge: "18+",
@@ -647,7 +647,7 @@ export const TRANSLATIONS: Record<LangCode, Translation> = {
   },
   cn: {
     nav: {
-      links: ["礼品卡", "休闲区", "VIP", "项目"],
+      links: ["礼品卡", "休闲区", "VIP"],
       vacancies: "招聘",
       cta: "立即预约",
       openMenu: "打开菜单",
@@ -852,7 +852,7 @@ export const TRANSLATIONS: Record<LangCode, Translation> = {
       ],
     },
     footer: {
-      links: ["礼品卡", "休闲区", "VIP", "项目"],
+      links: ["礼品卡", "休闲区", "VIP"],
       copyright:
         "© 2026年。本会所网络季节性优惠活动。不涉及任何亲密性质服务。18+",
       ageBadge: "18+",
