@@ -1,10 +1,18 @@
 "use client";
 
 import { SeoH1 } from "@/components/tenant-sites/shared/SeoHeading";
-import { FC, useCallback, useEffect, useRef, useState } from "react";
+import {
+  FC,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
 import { SeoNextImage as Image } from "@/components/tenant-sites/shared/SeoImageClient";
 import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
-import { HERO_PHOTOS, HERO_VIDEOS } from "./constants";
+import { HERO_PHOTOS, HERO_PHOTO_PRESS, HERO_VIDEOS } from "./constants";
 import { Sparkles } from "./Sparkles";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 
@@ -29,31 +37,20 @@ const HERO_BLURS = [
 
 type HeroSlide =
   | { kind: "video"; src: string; poster: string; key: string }
-  | { kind: "image"; src: string; blur: string; key: string; position: string };
+  | { kind: "image"; src: string; blur: string; key: string };
 
 const keptVideo = HERO_VIDEOS[1];
 
 const SLIDES: HeroSlide[] = [
-  {
-    kind: "image",
-    src: HERO_PHOTOS[0],
-    blur: HERO_BLURS[0],
-    key: "img-wide",
-    position: "center 62%",
-  },
+  { kind: "image", src: HERO_PHOTOS[0], blur: HERO_BLURS[0], key: "img-0" },
   {
     kind: "video",
     src: keptVideo.src,
     poster: keptVideo.poster,
     key: "vid-1222",
   },
-  {
-    kind: "image",
-    src: HERO_PHOTOS[1],
-    blur: HERO_BLURS[1],
-    key: "img-portrait",
-    position: "center 42%",
-  },
+  { kind: "image", src: HERO_PHOTOS[1], blur: HERO_BLURS[1], key: "img-1" },
+  { kind: "image", src: HERO_PHOTOS[2], blur: HERO_BLURS[2], key: "img-2" },
 ];
 
 export const Hero: FC = () => {
@@ -62,6 +59,7 @@ export const Hero: FC = () => {
   const [incomingIndex, setIncomingIndex] = useState<number | null>(null);
   const [isTransitioning, setTransitioning] = useState(false);
   const [videoReady, setVideoReady] = useState(false);
+  const [photoPressed, setPhotoPressed] = useState(false);
 
   const slideRefs = useRef<(HTMLDivElement | null)[]>([]);
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -69,9 +67,29 @@ export const Hero: FC = () => {
   const videoReadyRef = useRef(false);
   const pendingIndexRef = useRef<number | null>(null);
   const isTransitioningRef = useRef(false);
+  const photoPressedRef = useRef(false);
   currentRef.current = current;
   videoReadyRef.current = videoReady;
   isTransitioningRef.current = isTransitioning;
+  photoPressedRef.current = photoPressed;
+
+  const releasePhotoPress = useCallback(() => {
+    if (!photoPressedRef.current) return;
+    photoPressedRef.current = false;
+    setPhotoPressed(false);
+  }, []);
+
+  const pressPhoto = useCallback((event: ReactPointerEvent<HTMLButtonElement>) => {
+    if (SLIDES[currentRef.current]?.kind !== "image") return;
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    photoPressedRef.current = true;
+    setPhotoPressed(true);
+    try {
+      event.currentTarget.setPointerCapture(event.pointerId);
+    } catch {
+      /* ignore */
+    }
+  }, []);
 
   const goToRaw = useCallback((index: number) => {
     if (index === currentRef.current || isTransitioningRef.current) return;
@@ -125,12 +143,16 @@ export const Hero: FC = () => {
   }, [goToRaw]);
 
   useEffect(() => {
-    if (SLIDES[current]?.kind === "video") return;
+    if (SLIDES[current]?.kind === "video" || photoPressed) return;
     const id = window.setTimeout(() => {
       goTo((current + 1) % SLIDES.length);
     }, PHOTO_INTERVAL_MS);
     return () => window.clearTimeout(id);
-  }, [current, goTo]);
+  }, [current, goTo, photoPressed]);
+
+  useEffect(() => {
+    if (SLIDES[current]?.kind === "video") releasePhotoPress();
+  }, [current, releasePhotoPress]);
 
   useEffect(() => {
     const el = videoRef.current;
@@ -188,28 +210,67 @@ export const Hero: FC = () => {
                 onEnded={() => goToRaw((i + 1) % SLIDES.length)}
               />
             ) : (
-              <Image
-                src={slide.src}
-                alt=""
-                fill
-                sizes="100vw"
-                quality={93}
-                className="object-cover"
-                style={{ objectPosition: slide.position }}
-                priority={i === 0}
-                placeholder="blur"
-                blurDataURL={slide.blur}
-              />
+              <>
+                <Image
+                  src={slide.src}
+                  alt=""
+                  fill
+                  sizes="100vw"
+                  quality={92}
+                  className="object-cover object-[center_18%]"
+                  priority={i === 0}
+                  placeholder="blur"
+                  blurDataURL={slide.blur}
+                />
+                <div
+                  className={`absolute inset-0 transition-opacity duration-200 ease-out ${
+                    photoPressed && current === i
+                      ? "opacity-100"
+                      : "pointer-events-none opacity-0"
+                  }`}
+                  aria-hidden
+                >
+                  <Image
+                    src={HERO_PHOTO_PRESS.mobile}
+                    alt=""
+                    fill
+                    sizes="100vw"
+                    quality={92}
+                    className="object-cover object-center md:hidden"
+                    priority={i === 0}
+                  />
+                  <Image
+                    src={HERO_PHOTO_PRESS.desktop}
+                    alt=""
+                    fill
+                    sizes="100vw"
+                    quality={92}
+                    className="hidden object-cover object-[center_18%] md:block"
+                    priority={i === 0}
+                  />
+                </div>
+                <button
+                  type="button"
+                  aria-label="Показать альтернативное фото"
+                  className="absolute inset-0 z-5 cursor-pointer border-0 bg-transparent p-0"
+                  style={{ touchAction: "manipulation" }}
+                  onPointerDown={pressPhoto}
+                  onPointerUp={releasePhotoPress}
+                  onPointerCancel={releasePhotoPress}
+                  onPointerLeave={releasePhotoPress}
+                  onContextMenu={(e) => e.preventDefault()}
+                />
+              </>
             )}
             <div
-              className="absolute inset-0"
+              className="pointer-events-none absolute inset-0"
               style={{
                 background:
                   "radial-gradient(600px 400px at 75% 40%, rgba(201,195,255,.14), transparent 70%)",
               }}
             />
             <div
-              className="absolute inset-0"
+              className="pointer-events-none absolute inset-0"
               style={{
                 background:
                   "linear-gradient(0deg, rgba(10,9,20,.88) 0%, rgba(10,9,20,.25) 42%, rgba(10,9,20,.12) 100%)",
@@ -233,7 +294,7 @@ export const Hero: FC = () => {
                 animationDuration: `${flake.duration}s`,
                 animationDelay: `${flake.delay}s`,
                 "--peak": flake.peak,
-              } as React.CSSProperties
+              } as CSSProperties
             }
           />
         ))}
