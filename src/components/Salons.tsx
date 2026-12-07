@@ -47,7 +47,7 @@ export const Salons: FC = () => {
   }, [isLightboxOpen]);
 
   return (
-    <div id="programs" className="relative scroll-mt-24 px-5 py-14 md:px-12 md:py-20">
+    <div id="salons" className="relative scroll-mt-24 px-5 py-14 md:px-12 md:py-20">
       <Sparkles />
       <div className="mb-3.5 flex items-center justify-center gap-2.5 text-accent-light">
         <span className="h-px w-7.5 bg-linear-to-r from-transparent to-current" />

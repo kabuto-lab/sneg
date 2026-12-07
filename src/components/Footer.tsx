@@ -2,15 +2,12 @@
 
 import { FC } from "react";
 import Image from "next/image";
-import { NAV_HREFS, VACANCIES_HREF } from "./constants";
+import { NAV_HREFS, isExternalNavHref } from "./constants";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 export const Footer: FC = () => {
     const { t } = useLanguage();
-    const footerLinks = [
-        ...NAV_HREFS.map((href, i) => ({ href, label: t.footer.links[i] })),
-        { href: VACANCIES_HREF, label: t.nav.vacancies },
-    ];
+    const footerLinks = NAV_HREFS.map((href, i) => ({ href, label: t.footer.links[i] }));
     const [col1, col2] = [footerLinks.slice(0, 3), footerLinks.slice(3)];
 
     return (
@@ -25,12 +22,30 @@ export const Footer: FC = () => {
                 <div className="flex gap-8 md:gap-14">
                     <div className="flex flex-col gap-2.5">
                         {col1.map((link) => (
-                            <a key={link.label} href={link.href} className="cursor-pointer text-[12px] text-foreground-faint transition-colors duration-300 hover:text-accent-light">{link.label}</a>
+                            <a
+                              key={link.label}
+                              href={link.href}
+                              {...(isExternalNavHref(link.href)
+                                ? { target: "_blank", rel: "noopener noreferrer" }
+                                : {})}
+                              className="cursor-pointer text-[12px] text-foreground-faint transition-colors duration-300 hover:text-accent-light"
+                            >
+                              {link.label}
+                            </a>
                         ))}
                     </div>
                     <div className="flex flex-col gap-2.5">
                         {col2.map((link) => (
-                            <a key={link.label} href={link.href} className="cursor-pointer text-[12px] text-foreground-faint transition-colors duration-300 hover:text-accent-light">{link.label}</a>
+                            <a
+                              key={link.label}
+                              href={link.href}
+                              {...(isExternalNavHref(link.href)
+                                ? { target: "_blank", rel: "noopener noreferrer" }
+                                : {})}
+                              className="cursor-pointer text-[12px] text-foreground-faint transition-colors duration-300 hover:text-accent-light"
+                            >
+                              {link.label}
+                            </a>
                         ))}
                     </div>
                 </div>

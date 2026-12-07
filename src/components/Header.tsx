@@ -4,7 +4,7 @@ import { FC, useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Menu, X } from "lucide-react";
-import { NAV_HREFS, VACANCIES_HREF } from "./constants";
+import { NAV_HREFS, isExternalNavHref } from "./constants";
 import { LangSwitch } from "./LangSwitch";
 import { WHATSAPP_HREF } from "@/lib/constants";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
@@ -12,10 +12,7 @@ import { useLanguage } from "@/lib/i18n/LanguageContext";
 export const Header: FC = () => {
   const [isMenuOpen, setMenuOpen] = useState(false);
   const { t } = useLanguage();
-  const navLinks = [
-    ...NAV_HREFS.map((href, i) => ({ href, label: t.nav.links[i] })),
-    { href: VACANCIES_HREF, label: t.nav.vacancies },
-  ];
+  const navLinks = NAV_HREFS.map((href, i) => ({ href, label: t.nav.links[i] }));
 
   useEffect(() => {
     if (!isMenuOpen) return;
@@ -34,8 +31,8 @@ export const Header: FC = () => {
   }, [isMenuOpen]);
 
   return (
-    <header className="absolute inset-x-0 top-0 z-50 w-full bg-linear-to-b from-background/60 via-background/25 to-transparent">
-      <div className="relative flex items-center justify-between gap-4 px-5 py-4 lg:px-12 lg:py-6">
+    <header className="fixed inset-x-0 top-0 z-50 w-full bg-linear-to-b from-background/60 via-background/25 to-transparent">
+      <div className="flex items-center gap-3 px-5 py-4 lg:gap-6 lg:px-12 lg:py-6">
         <div className="flex items-center">
           <Link
             href="/"
@@ -53,19 +50,28 @@ export const Header: FC = () => {
           </Link>
         </div>
 
-        <nav
-          className="absolute hidden items-center gap-6 lg:flex xl:gap-8"
-          style={{ left: "50%", top: "50%", transform: "translate(-50%, -50%)" }}
-        >
-          {navLinks.map((link) => (
-            <Link
-              key={link.label}
-              href={link.href}
-              className="cursor-pointer text-[12.5px] font-semibold text-foreground/80 transition-colors duration-300 hover:text-accent-light"
-            >
-              {link.label}
-            </Link>
-          ))}
+        <nav className="hidden min-w-0 flex-1 items-center justify-center gap-x-5 gap-y-1 lg:flex xl:gap-x-7">
+          {navLinks.map((link) =>
+            isExternalNavHref(link.href) ? (
+              <a
+                key={link.label}
+                href={link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="cursor-pointer text-[12.5px] font-semibold text-foreground/80 transition-colors duration-300 hover:text-accent-light"
+              >
+                {link.label}
+              </a>
+            ) : (
+              <a
+                key={link.label}
+                href={link.href}
+                className="cursor-pointer text-[12.5px] font-semibold text-foreground/80 transition-colors duration-300 hover:text-accent-light"
+              >
+                {link.label}
+              </a>
+            ),
+          )}
         </nav>
 
         <div className="hidden items-center gap-4 lg:flex">
@@ -111,16 +117,29 @@ export const Header: FC = () => {
           <X size={20} strokeWidth={1.8} />
         </button>
 
-        {navLinks.map((link) => (
-          <Link
-            key={link.label}
-            href={link.href}
-            onClick={() => setMenuOpen(false)}
-            className="cursor-pointer py-2 text-2xl font-semibold text-foreground/85 transition-colors duration-300 hover:text-accent-light"
-          >
-            {link.label}
-          </Link>
-        ))}
+        {navLinks.map((link) =>
+          isExternalNavHref(link.href) ? (
+            <a
+              key={link.label}
+              href={link.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setMenuOpen(false)}
+              className="cursor-pointer py-2 text-2xl font-semibold text-foreground/85 transition-colors duration-300 hover:text-accent-light"
+            >
+              {link.label}
+            </a>
+          ) : (
+            <a
+              key={link.label}
+              href={link.href}
+              onClick={() => setMenuOpen(false)}
+              className="cursor-pointer py-2 text-2xl font-semibold text-foreground/85 transition-colors duration-300 hover:text-accent-light"
+            >
+              {link.label}
+            </a>
+          ),
+        )}
         <a
           href="tel:+79160073259"
           className="cursor-pointer pt-4 text-lg font-semibold tabular-nums text-foreground/85 transition-colors duration-300 hover:text-accent-light"

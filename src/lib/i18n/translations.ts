@@ -39,7 +39,8 @@ export interface Translation {
     step1Body: string;
     step2Title: string;
     cta: string;
-    rates: { label: string; price: string }[];
+    note: string;
+    rates: { who: string; label: string; price: string; items: string[] }[];
   };
   massageBanner: {
     eyebrow: string;
@@ -56,9 +57,12 @@ export interface Translation {
     cta: string;
     offers: {
       title: string;
+      price: string;
       duration: string;
       description: string;
       items: string[];
+      guestLabel: string;
+      guestItems: string[];
       footnote: string;
     }[];
   };
@@ -78,6 +82,13 @@ export interface Translation {
     copyright: string;
     ageBadge: string;
     disclaimer: string;
+  };
+  ageGate: {
+    title: string;
+    text: string;
+    yes: string;
+    no: string;
+    note: string;
   };
   vacancies: {
     eyebrow: string;
@@ -153,21 +164,23 @@ export const TRANSLATIONS: Record<LangCode, Translation> = {
         {
           badge: null,
           price: "Для программ от 10 000 ₽",
-          title: "Праздничный набор",
+          title: "Подарки от 10 000 ₽",
           items: [
-            "Термокружка с зимним принтом",
-            "Мини-адвент с уходовыми миниатюрами",
-            "Скидка 10% на повторный визит",
+            "Шампанское или настойка",
+            "15 минут к программе",
+            "2 релакс",
           ],
         },
         {
           badge: "Выгоднее",
           price: "Для программ от 20 000 ₽ и более",
-          title: "Расширенный набор",
+          title: "Подарки от 20 000 ₽",
           items: [
-            "Всё из набора «от 10 000 ₽»",
-            "VIP-бокс с уходовой косметикой",
-            "Пригласительный на новогоднюю вечеринку",
+            "Шампанское или настойка",
+            "30 минут к программе",
+            "15 минут аквапенного массажа",
+            "15 минут сауна или хамам",
+            "Скидка 50% на вторую девушку",
           ],
         },
       ],
@@ -180,10 +193,36 @@ export const TRANSLATIONS: Record<LangCode, Translation> = {
         "Фуршет с разнообразными закусками, декором и лёгкой атмосферой. Приятная компания и тёплый приём — от входа до финала вечера.",
       step2Title: "Тарифы на отдых в Lounge-зоне",
       cta: "Заказать VIP-браслет",
+      note: "Напитки, которых нет в фуршете, заказываются в баре отдельно. В программах «Три Короля» посещение Lounge-зоны уже входит в стоимость.",
       rates: [
-        { label: "Guest Pass · 60 мин", price: "10 000 ₽" },
-        { label: "Guest Pass · 120 мин", price: "18 000 ₽" },
-        { label: "Lounge Table · компания", price: "от 25 000 ₽" },
+        {
+          who: "На одного человека",
+          label: "Guest Pass · 60 мин",
+          price: "10 000 ₽",
+          items: [
+            "60 минут в Lounge-зоне",
+            "Фуршет: закуски и напитки из фуршета",
+          ],
+        },
+        {
+          who: "На одного человека",
+          label: "Guest Pass · 120 мин",
+          price: "18 000 ₽",
+          items: [
+            "120 минут в Lounge-зоне",
+            "Фуршет: закуски и напитки из фуршета",
+          ],
+        },
+        {
+          who: "Компания до 3 человек",
+          label: "Lounge Table · 60 мин",
+          price: "25 000 ₽ на компанию",
+          items: [
+            "Отдельный стол на компанию до 3 человек",
+            "60 минут в Lounge-зоне",
+            "Фуршет: закуски и напитки из фуршета",
+          ],
+        },
       ],
     },
     massageBanner: {
@@ -202,32 +241,58 @@ export const TRANSLATIONS: Record<LangCode, Translation> = {
       offers: [
         {
           title: "Три Короля",
-          duration: "180 минут",
+          price: "100 000 ₽",
+          duration: "180 минут · за программу",
           description:
-            "Идеальный выбор для новогодней ночи: приватная комната, музыка, лёгкий фуршет и забота трёх очаровательных Снегурочек — от тёплой встречи до расслабляющего финала.",
+            "Идеальный выбор для новогодней ночи: приватная комната, музыка, лёгкий фуршет и забота трёх Снегурочек — от тёплой встречи до расслабляющего финала.",
           items: [
             "120 минут вечеринки в Lounge-зоне или приватном пространстве",
-            "Фуршет и праздничный декор",
-            "Бутылка игристого в подарок",
-            "Часовая массажная программа для каждого гостя",
+            "Ваша музыка или наша подборка",
+            "Фуршет: нарезки, канапе и «Оливье»",
+            "Свечи, свет и новогодний декор",
+            "В подарок бутылка игристого или паровой коктейль",
+            "Тематический дресс-код по договорённости",
+          ],
+          guestLabel: "Массаж на каждого гостя",
+          guestItems: [
+            "Совместный душ до и после",
+            "Разминка: разогрев, горячие полотенца, стоун-терапия",
+            "Боди-массаж",
+            "Нежные прикосновения",
+            "Смена позиций и темпа",
+            "Массаж Лингама",
           ],
           footnote:
-            "*Приглашение дополнительной Снегурочки +33 333 ₽ (по запросу)",
+            "*Дополнительная Снегурочка +33 333 ₽ за каждую (по запросу)",
         },
         {
           title: "Три Короля VIP",
-          duration: "180 минут",
+          price: "198 000 ₽",
+          duration: "180 минут · за программу",
           description:
-            "Расширенная версия легендарного формата: увеличенный фуршет, приватная спа-зона и персональный час массажа для каждого гостя — с премиальной подачей и вниманием к деталям.",
+            "Расширенная версия: увеличенный фуршет, приватная спа-зона и час массажа на каждого гостя.",
           items: [
             "120 минут вечеринки в Lounge-зоне или приватном пространстве",
             "Расширенный фуршет и праздничный декор",
+            "Приватная спа-зона",
             "Бутылка игристого в подарок",
-            "Часовая массажная программа для каждого гостя",
-            "Тематический дресс-код по договорённости",
+          ],
+          guestLabel: "Массаж на каждого гостя",
+          guestItems: [
+            "Совместный душ до и после",
+            "Аква-пенный массаж",
+            "Скрабирование всего тела",
+            "Разминка: разогрев, горячие полотенца, стоун-терапия",
+            "Боди-массаж",
+            "Нежные прикосновения",
+            "Имитационные техники",
+            "Техника «Клубничка»",
+            "Массаж горячими апельсинами",
+            "Поцелуи по телу",
+            "Техники «Высшего пилотажа»",
           ],
           footnote:
-            "*Приглашение дополнительной Снегурочки +66 666 ₽ (по запросу)",
+            "*Дополнительная Снегурочка +66 666 ₽ за каждую (по запросу)",
         },
       ],
     },
@@ -284,6 +349,13 @@ export const TRANSLATIONS: Record<LangCode, Translation> = {
         "© 2026. Сезонное предложение сети салонов. Не является услугой интимного характера. 18+",
       ageBadge: "18+",
       disclaimer: "СЕЗОННОЕ ПРЕДЛОЖЕНИЕ · НЕ ЯВЛЯЕТСЯ ИНТИМ-УСЛУГОЙ",
+    },
+    ageGate: {
+      title: "Только для совершеннолетних",
+      text: "Сайт содержит материалы, предназначенные для лиц старше 18 лет. Подтвердите свой возраст, чтобы продолжить.",
+      yes: "Мне уже есть 18+",
+      no: "Мне ещё нет 18",
+      note: "Нажимая «Мне уже есть 18+», вы подтверждаете своё совершеннолетие и согласие с правилами сайта.",
     },
     vacancies: {
       eyebrow: "Работа в команде",
@@ -359,21 +431,23 @@ export const TRANSLATIONS: Record<LangCode, Translation> = {
         {
           badge: null,
           price: "For programs from 10,000 ₽",
-          title: "Festive set",
+          title: "Gifts from 10,000 ₽",
           items: [
-            "Thermal mug with a winter print",
-            "Mini advent set with skincare miniatures",
-            "10% discount on your next visit",
+            "Champagne or tincture",
+            "15 minutes added to the program",
+            "2 relax",
           ],
         },
         {
           badge: "Better value",
           price: "For programs from 20,000 ₽ and up",
-          title: "Extended set",
+          title: "Gifts from 20,000 ₽",
           items: [
-            "Everything from the “from 10,000 ₽” set",
-            "VIP box with skincare cosmetics",
-            "Invitation to the New Year party",
+            "Champagne or tincture",
+            "30 minutes added to the program",
+            "15 minutes of aqua-foam massage",
+            "15 minutes in the sauna or hammam",
+            "50% off the second girl",
           ],
         },
       ],
@@ -386,10 +460,30 @@ export const TRANSLATIONS: Record<LangCode, Translation> = {
         "A buffet with a variety of snacks, décor and a light atmosphere. Pleasant company and a warm welcome — from the moment you arrive to the very end of the night.",
       step2Title: "Lounge zone rates",
       cta: "Order a VIP bracelet",
+      note: "Drinks that are not part of the buffet are ordered at the bar. Three Kings programs already include the lounge.",
       rates: [
-        { label: "Guest Pass · 60 min", price: "10,000 ₽" },
-        { label: "Guest Pass · 120 min", price: "18,000 ₽" },
-        { label: "Lounge Table · group", price: "from 25,000 ₽" },
+        {
+          who: "Per person",
+          label: "Guest Pass · 60 min",
+          price: "10,000 ₽",
+          items: ["60 minutes in the lounge", "Buffet snacks and buffet drinks"],
+        },
+        {
+          who: "Per person",
+          label: "Guest Pass · 120 min",
+          price: "18,000 ₽",
+          items: ["120 minutes in the lounge", "Buffet snacks and buffet drinks"],
+        },
+        {
+          who: "Group of up to 3",
+          label: "Lounge Table · 60 min",
+          price: "25,000 ₽ for the group",
+          items: [
+            "A table for a group of up to 3",
+            "60 minutes in the lounge",
+            "Buffet snacks and buffet drinks",
+          ],
+        },
       ],
     },
     massageBanner: {
@@ -408,32 +502,56 @@ export const TRANSLATIONS: Record<LangCode, Translation> = {
       offers: [
         {
           title: "Three Kings",
-          duration: "180 minutes",
+          price: "100,000 ₽",
+          duration: "180 minutes · for the program",
           description:
-            "The perfect choice for New Year's Eve: a private room, music, a light buffet and the care of three charming Snow Maidens — from a warm welcome to a relaxing finale.",
+            "A private room, music, a light buffet and three Snow Maidens — from the welcome to the finale.",
           items: [
-            "120 minutes of partying in the lounge zone or a private space",
-            "Buffet and festive décor",
-            "A complimentary bottle of sparkling wine",
-            "A one-hour massage program for every guest",
+            "120 minutes in the lounge or a private room",
+            "Your music or ours",
+            "Buffet: cuts, canapés and Olivier salad",
+            "Candles, light and New Year décor",
+            "A bottle of sparkling wine or a steam cocktail, complimentary",
+            "Themed dress code, by arrangement",
           ],
-          footnote:
-            "*Inviting an extra Snow Maiden costs +33,333 ₽ (on request)",
+          guestLabel: "Massage for each guest",
+          guestItems: [
+            "Shared shower before and after",
+            "Warm-up, hot towels, stone therapy",
+            "Body massage",
+            "Soft touch",
+            "Changes of position and pace",
+            "Lingam massage",
+          ],
+          footnote: "*An extra Snow Maiden is +33,333 ₽ each (on request)",
         },
         {
           title: "Three Kings VIP",
-          duration: "180 minutes",
+          price: "198,000 ₽",
+          duration: "180 minutes · for the program",
           description:
-            "An expanded version of the legendary format: a bigger buffet, a private spa zone and a personal hour of massage for every guest — with premium service and attention to detail.",
+            "A larger buffet, a private spa zone and one hour of massage for each guest.",
           items: [
-            "120 minutes of partying in the lounge zone or a private space",
+            "120 minutes in the lounge or a private room",
             "Extended buffet and festive décor",
+            "Private spa zone",
             "A complimentary bottle of sparkling wine",
-            "A one-hour massage program for every guest",
-            "Themed dress code, by arrangement",
           ],
-          footnote:
-            "*Inviting an extra Snow Maiden costs +66,666 ₽ (on request)",
+          guestLabel: "Massage for each guest",
+          guestItems: [
+            "Shared shower before and after",
+            "Aqua-foam massage",
+            "Full-body scrub",
+            "Warm-up, hot towels, stone therapy",
+            "Body massage",
+            "Soft touch",
+            "Imitation techniques",
+            "Strawberry technique",
+            "Hot orange massage",
+            "Body kisses",
+            "Advanced techniques",
+          ],
+          footnote: "*An extra Snow Maiden is +66,666 ₽ each (on request)",
         },
       ],
     },
@@ -490,6 +608,13 @@ export const TRANSLATIONS: Record<LangCode, Translation> = {
         "© 2026. A seasonal offer from our salon network. Not an intimate service. 18+",
       ageBadge: "18+",
       disclaimer: "SEASONAL OFFER · NOT AN INTIMATE SERVICE",
+    },
+    ageGate: {
+      title: "Adults only",
+      text: "This site contains content intended for people aged 18 and over. Confirm your age to continue.",
+      yes: "I am 18+",
+      no: "I am under 18",
+      note: "By tapping “I am 18+”, you confirm that you are of legal age and agree to the site rules.",
     },
     vacancies: {
       eyebrow: "Join our team",
@@ -565,21 +690,19 @@ export const TRANSLATIONS: Record<LangCode, Translation> = {
         {
           badge: null,
           price: "适用于10,000卢布及以上项目",
-          title: "节日礼包",
-          items: [
-            "冬季图案保温杯",
-            "护肤迷你礼盒（圣诞倒数款）",
-            "下次到访享9折优惠",
-          ],
+          title: "10,000卢布起礼遇",
+          items: ["香槟或配制酒", "项目加15分钟", "2次放松"],
         },
         {
           badge: "超值",
           price: "适用于20,000卢布及以上项目",
-          title: "豪华礼包",
+          title: "20,000卢布起礼遇",
           items: [
-            "包含“10,000卢布”礼包全部内容",
-            "VIP护肤礼盒",
-            "新年派对邀请函",
+            "香槟或配制酒",
+            "项目加30分钟",
+            "15分钟水摩泡沫按摩",
+            "15分钟桑拿或土耳其浴室",
+            "第二位女孩半价",
           ],
         },
       ],
@@ -592,10 +715,26 @@ export const TRANSLATIONS: Record<LangCode, Translation> = {
         "丰富多样的自助餐点、精美装饰与轻松氛围。愉悦的陪伴与热情的接待——从入场到夜晚结束，始终如一。",
       step2Title: "休闲区价目表",
       cta: "预订VIP手环",
+      note: "自助餐以外的饮品在酒吧另点。「三王之夜」已包含休闲区。",
       rates: [
-        { label: "宾客通行证 · 60分钟", price: "10,000 ₽" },
-        { label: "宾客通行证 · 120分钟", price: "18,000 ₽" },
-        { label: "休闲卡座 · 团体", price: "25,000卢布起" },
+        {
+          who: "每位客人",
+          label: "宾客通行证 · 60分钟",
+          price: "10,000 ₽",
+          items: ["休闲区60分钟", "自助餐小食和自助餐饮品"],
+        },
+        {
+          who: "每位客人",
+          label: "宾客通行证 · 120分钟",
+          price: "18,000 ₽",
+          items: ["休闲区120分钟", "自助餐小食和自助餐饮品"],
+        },
+        {
+          who: "最多3人同行",
+          label: "休闲卡座 · 60分钟",
+          price: "25,000 ₽ / 一桌",
+          items: ["最多3人一桌", "休闲区60分钟", "自助餐小食和自助餐饮品"],
+        },
       ],
     },
     massageBanner: {
@@ -614,32 +753,54 @@ export const TRANSLATIONS: Record<LangCode, Translation> = {
       offers: [
         {
           title: "三王之夜",
-          duration: "180分钟",
-          description:
-            "跨年之夜的完美之选：私人房间、音乐、精致自助餐，以及三位迷人雪姑娘的悉心照料——从热情迎接到放松尾声，尽享其中。",
+          price: "100,000 ₽",
+          duration: "180分钟 · 整个项目",
+          description: "私人房间、音乐、简餐，三位雪姑娘从迎接到结束全程陪伴。",
           items: [
-            "120分钟休闲区或私人空间派对",
-            "自助餐与节日装饰",
-            "赠送一瓶起泡酒",
-            "每位宾客享一小时按摩项目",
+            "休闲区或私人空间120分钟",
+            "自选音乐或我们的歌单",
+            "自助餐：拼盘、小食和俄式沙拉",
+            "蜡烛、灯光和新年布置",
+            "赠送一瓶起泡酒或蒸汽鸡尾酒",
+            "主题着装可另行约定",
           ],
-          footnote:
-            "*额外邀请一位雪姑娘需加收33,333卢布（可应要求安排）",
+          guestLabel: "每位宾客的按摩",
+          guestItems: [
+            "项目前后共同淋浴",
+            "热身、热毛巾、热石",
+            "身体按摩",
+            "轻柔抚触",
+            "体位和节奏变化",
+            "灵伽按摩",
+          ],
+          footnote: "*额外一位雪姑娘 +33,333 ₽（预约）",
         },
         {
           title: "三王之夜 VIP",
-          duration: "180分钟",
-          description:
-            "经典项目的升级版本：更丰盛的自助餐、私人水疗区，以及每位宾客专属的一小时按摩——尊享品质服务，细节尽善尽美。",
+          price: "198,000 ₽",
+          duration: "180分钟 · 整个项目",
+          description: "更丰盛的自助餐、私人水疗区，每位宾客一小时按摩。",
           items: [
-            "120分钟休闲区或私人空间派对",
-            "升级自助餐与节日装饰",
+            "休闲区或私人空间120分钟",
+            "升级自助餐和节日布置",
+            "私人水疗区",
             "赠送一瓶起泡酒",
-            "每位宾客享一小时按摩项目",
-            "主题着装（可另行协商）",
           ],
-          footnote:
-            "*额外邀请一位雪姑娘需加收66,666卢布（可应要求安排）",
+          guestLabel: "每位宾客的按摩",
+          guestItems: [
+            "项目前后共同淋浴",
+            "水摩泡沫按摩",
+            "全身磨砂",
+            "热身、热毛巾、热石",
+            "身体按摩",
+            "轻柔抚触",
+            "模仿技法",
+            "草莓技法",
+            "热橙按摩",
+            "身体亲吻",
+            "进阶技法",
+          ],
+          footnote: "*额外一位雪姑娘 +66,666 ₽（预约）",
         },
       ],
     },
@@ -696,6 +857,13 @@ export const TRANSLATIONS: Record<LangCode, Translation> = {
         "© 2026年。本会所网络季节性优惠活动。不涉及任何亲密性质服务。18+",
       ageBadge: "18+",
       disclaimer: "季节性优惠 · 不涉及亲密服务",
+    },
+    ageGate: {
+      title: "仅限成年人",
+      text: "本网站包含面向 18 岁及以上用户的内容。请确认您的年龄后继续。",
+      yes: "我已满 18 岁",
+      no: "我未满 18 岁",
+      note: "点击「我已满 18 岁」即表示您确认已成年并同意本站规则。",
     },
     vacancies: {
       eyebrow: "加入我们的团队",

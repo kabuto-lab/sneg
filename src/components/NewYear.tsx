@@ -1,7 +1,7 @@
 "use client";
 
 import { FC } from "react";
-import Image from "next/image";
+import { SeoNextImage as Image } from '@/components/tenant-sites/shared/SeoImageClient';
 import { WHATSAPP_HREF } from "@/lib/constants";
 import { Sparkles } from "./Sparkles";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
@@ -69,24 +69,32 @@ export const NewYear: FC = () => {
               {t.newYear.step2Title}
             </h3>
           </div>
-          <div className="flex flex-col gap-2 text-[13px] text-foreground/60">
-            {RATES.map((rate, i) => (
-              <div
-                key={rate.label}
-                className={`flex justify-between ${i < RATES.length - 1
-                    ? "border-b border-foreground/8 pb-2"
-                    : ""
-                  }`}
-              >
-                <span>{rate.label}</span>
-                <strong className="text-accent-light">{rate.price}</strong>
+          <div className="flex flex-col gap-4 text-[13px] text-foreground/60">
+            {RATES.map((rate) => (
+              <div key={rate.label} className="border-b border-foreground/8 pb-4">
+                <p className="mb-1 text-[11px] font-bold tracking-[0.14em] text-accent-light uppercase">
+                  {rate.who}
+                </p>
+                <div className="mb-2 flex items-baseline justify-between gap-4">
+                  <span className="font-semibold text-foreground/85">{rate.label}</span>
+                  <strong className="shrink-0 text-accent-light">{rate.price}</strong>
+                </div>
+                <ul className="flex flex-col gap-1">
+                  {rate.items.map((item) => (
+                    <li key={item}>· {item}</li>
+                  ))}
+                </ul>
               </div>
             ))}
           </div>
+          <p className="mt-3 text-[12px] leading-relaxed text-foreground/45">
+            {t.newYear.note}
+          </p>
         </div>
 
         <a
           href={WHATSAPP_HREF}
+          data-metrika-place="lounge"
           target="_blank"
           rel="noopener noreferrer"
           className="w-fit cursor-pointer rounded-full bg-linear-to-br from-accent-light to-accent px-7 py-3.5 text-[13.5px] font-bold text-ink transition-colors duration-300 hover:from-accent hover:to-accent-dark"

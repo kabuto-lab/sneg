@@ -39,6 +39,10 @@ rollback() {
             mv -Tf "$ROOT/current.next" "$ROOT/current"
         fi
         cp -p "$BACKUP/snegurochka-next.service" /etc/systemd/system/snegurochka-next.service
+        if [[ -d "$BACKUP/snegurochka-next.service.d" ]]; then
+            rm -rf /etc/systemd/system/snegurochka-next.service.d
+            cp -a "$BACKUP/snegurochka-next.service.d" /etc/systemd/system/snegurochka-next.service.d
+        fi
         systemctl daemon-reload
         systemctl restart snegurochka-next.service
     fi
@@ -77,6 +81,11 @@ ln -sfn "$RELEASE" "$ROOT/current.next"
 mv -Tf "$ROOT/current.next" "$ROOT/current"
 ACTIVATED=1
 install -m 644 "$RELEASE/ops/server/snegurochka-next.service" /etc/systemd/system/snegurochka-next.service
+DROPIN=/etc/systemd/system/snegurochka-next.service.d
+if [[ -d "$DROPIN" ]]; then
+    cp -a "$DROPIN" "$BACKUP/snegurochka-next.service.d"
+    rm -rf "$DROPIN"
+fi
 systemctl daemon-reload
 systemctl restart snegurochka-next.service
 for attempt in $(seq 1 40); do

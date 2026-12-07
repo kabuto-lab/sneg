@@ -16,7 +16,8 @@ export const VIP: FC = () => {
   }));
 
   return (
-  <div id="vip" className="relative scroll-mt-24 px-5 py-14 md:px-12 md:py-20">
+  <div id="programs" className="relative scroll-mt-24 px-5 py-14 md:px-12 md:py-20">
+    <div id="vip" className="scroll-mt-24" />
     <Sparkles />
     <div className="mb-3.5 flex items-center justify-center gap-2.5 text-accent-light">
       <span className="h-px w-7.5 bg-linear-to-r from-transparent to-current" />
@@ -57,7 +58,10 @@ export const VIP: FC = () => {
             <h3 className="font-display mb-1.5 text-xl font-bold">
               {offer.title}
             </h3>
-            <div className="mb-4 flex items-baseline gap-2.5">
+            <div className="mb-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <span className="font-display text-[22px] font-bold text-accent-light">
+                {offer.price}
+              </span>
               <span className="text-xs text-foreground/45">
                 {offer.duration}
               </span>
@@ -65,8 +69,16 @@ export const VIP: FC = () => {
             <p className="mb-4.5 text-[12.5px] leading-relaxed text-foreground/58">
               {offer.description}
             </p>
-            <div className="mb-4.5 flex flex-col gap-1.5 text-xs text-foreground/55">
+            <div className="mb-3 flex flex-col gap-1.5 text-xs text-foreground/55">
               {offer.items.map((item) => (
+                <div key={item}>· {item}</div>
+              ))}
+            </div>
+            <p className="mb-1.5 text-[11px] font-bold tracking-[0.14em] text-accent-light uppercase">
+              {offer.guestLabel}
+            </p>
+            <div className="mb-4.5 flex flex-col gap-1.5 text-xs text-foreground/55">
+              {offer.guestItems.map((item) => (
                 <div key={item}>· {item}</div>
               ))}
             </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import { FC } from "react";
-import Image from "next/image";
+import { SeoNextImage as Image } from '@/components/tenant-sites/shared/SeoImageClient';
 import { GIFT_PHOTOS } from "./constants";
 import { Sparkles } from "./Sparkles";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
@@ -14,16 +14,7 @@ export const Lottery: FC = () => {
   return (
     <div id="certificates" className="relative scroll-mt-24 px-5 py-14 md:px-12 md:py-20">
       <Sparkles />
-      <p className="mb-1.5 text-center text-[13px] text-[rgba(236,233,247,.5)] md:text-[14px]">
-        {t.lottery.eyebrow}
-      </p>
-      <h2 className="font-display mb-2.5 text-center text-[26px] font-bold md:text-[32px]">
-        {t.lottery.heading}
-      </h2>
-      <p className="mb-8 text-center text-[13px] text-[rgba(236,233,247,.45)] md:mb-10 md:text-[14px]">
-        {t.lottery.subheading}
-      </p>
-
+      {/* Title block lives on fullscreen Hero overlay; cards continue below. */}
       <div className="mx-auto my-0 grid w-full max-w-225 grid-cols-1 gap-6 md:grid-cols-2">
         {GIFTS.map((gift) => (
             <details
@@ -74,7 +65,7 @@ export const Lottery: FC = () => {
                     <li key={item}>· {item}</li>
                   ))}
                 </ul>
-                <a href={WHATSAPP_HREF} target="_blank" rel="noopener noreferrer" className="pointer-events-auto w-fit cursor-pointer rounded-full bg-linear-to-br from-accent-light to-accent px-5.5 py-2.5 text-[12px] font-bold text-ink transition-colors duration-300 hover:from-accent hover:to-accent-dark">
+                <a href={WHATSAPP_HREF} data-metrika-place="lottery" target="_blank" rel="noopener noreferrer" className="pointer-events-auto w-fit cursor-pointer rounded-full bg-linear-to-br from-accent-light to-accent px-5.5 py-2.5 text-[12px] font-bold text-ink transition-colors duration-300 hover:from-accent hover:to-accent-dark">
                   {t.lottery.cta}
                 </a>
               </div>

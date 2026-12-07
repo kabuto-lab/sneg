@@ -52,6 +52,16 @@ body {
   }
 }
 
+@keyframes hero-chevron {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(6px);
+  }
+}
+
 @keyframes fall {
   0% {
     transform: translateY(-10px);
@@ -85,4 +95,110 @@ body {
 
 .scrollbar-hidden::-webkit-scrollbar {
   display: none;
+}
+
+/* 18+ entry gate — class contains "agegate" for cookie-notice deferral */
+.sneg-agegate {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(6, 5, 14, 0.94);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.sneg-agegate__box {
+  max-width: 440px;
+  width: 100%;
+  text-align: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 44px 36px;
+}
+.sneg-agegate__mark {
+  width: 84px;
+  height: 84px;
+  margin: 0 auto 22px;
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+  font-weight: 800;
+  color: #fff;
+  line-height: 1;
+}
+.sneg-agegate__mark span {
+  color: var(--accent-light);
+  font-size: 22px;
+}
+.sneg-agegate__title {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 26px;
+  color: #fff;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+.sneg-agegate__text {
+  color: var(--foreground-muted);
+  font-size: 15px;
+  line-height: 1.55;
+  margin-bottom: 26px;
+}
+.sneg-agegate__btns {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: stretch;
+}
+.sneg-agegate__yes {
+  width: 100%;
+  padding: 15px 24px;
+  border: 0;
+  border-radius: 12px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #0a0908;
+  background: var(--accent);
+  transition: filter 0.2s, transform 0.1s;
+}
+.sneg-agegate__yes:hover {
+  filter: brightness(1.1);
+}
+.sneg-agegate__yes:active {
+  transform: translateY(1px);
+}
+.sneg-agegate__no {
+  background: none;
+  border: 0;
+  color: var(--foreground-muted);
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  padding: 6px;
+}
+.sneg-agegate__no:hover {
+  color: var(--accent-light);
+}
+.sneg-agegate__note {
+  color: var(--foreground-faint);
+  font-size: 11px;
+  line-height: 1.6;
+  margin-top: 22px;
+}
+@media (max-width: 560px) {
+  .sneg-agegate__box {
+    padding: 34px 24px;
+  }
+  .sneg-agegate__title {
+    font-size: 22px;
+  }
 }

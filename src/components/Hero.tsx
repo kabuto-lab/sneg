@@ -1,10 +1,10 @@
 "use client";
 
-import { FC, useEffect, useRef, useState } from "react";
-import Image from "next/image";
-import { ChevronLeft, ChevronRight } from "lucide-react";
-import { WHATSAPP_HREF } from "@/lib/constants";
-import { HERO_PHOTOS } from "./constants";
+import { SeoH1 } from "@/components/tenant-sites/shared/SeoHeading";
+import { FC, useCallback, useEffect, useRef, useState } from "react";
+import { SeoNextImage as Image } from "@/components/tenant-sites/shared/SeoImageClient";
+import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
+import { HERO_PHOTOS, HERO_VIDEOS } from "./constants";
 import { Sparkles } from "./Sparkles";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 
@@ -18,35 +18,65 @@ const SNOWFLAKES = Array.from({ length: 34 }, (_, i) => ({
 }));
 
 const HERO_EDGE = "max(56px, calc(50% - 668px))";
-// Tiny previews keep the hero visually filled while the full-size photos load.
+const PHOTO_INTERVAL_MS = 6000;
+const TRANSITION_MS = 1200;
+
 const HERO_BLURS = [
   "data:image/jpeg;base64,/9j/2wBDABcQERQRDhcUEhQaGBcbIjklIh8fIkYyNSk5UkhXVVFIUE5bZoNvW2F8Yk5QcptzfIeLkpSSWG2grJ+OqoOPko3/2wBDARgaGiIeIkMlJUONXlBejY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY3/wAARCAAKABADASIAAhEBAxEB/8QAFgABAQEAAAAAAAAAAAAAAAAABAEC/8QAJRAAAgECAwkBAAAAAAAAAAAAAQIDAAQhMmEREhMUMUFxgYOx/8QAFQEBAQAAAAAAAAAAAAAAAAAAAgP/xAAXEQADAQAAAAAAAAAAAAAAAAAAAQJB/9oADAMBAAIRAxEAPwAto8k68u7FI4GCqQcDoR3Otbv4omeK2Y8Iyjbly+fYoNl1+h/BUtyZLti5LEb2bGhpaZTR/9k=",
   "data:image/jpeg;base64,/9j/2wBDABcQERQRDhcUEhQaGBcbIjklIh8fIkYyNSk5UkhXVVFIUE5bZoNvW2F8Yk5QcptzfIeLkpSSWG2grJ+OqoOPko3/2wBDARgaGiIeIkMlJUONXlBejY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY3/wAARCAAKABADASIAAhEBAxEB/8QAFwAAAwEAAAAAAAAAAAAAAAAAAQIDBf/EAB8QAQEAAQQCAwAAAAAAAAAAAAECEQADBCExcRIiwf/EABUBAQEAAAAAAAAAAAAAAAAAAAID/8QAFxEBAAMAAAAAAAAAAAAAAAAAABEhQf/aAAwDAQACEQMRAD8AwtmKOyXC9VjrOr8j5Rdb0UsrhehM/mk491JJNINX4fWjdLx93Kv1PL60NWin/9k=",
   "data:image/jpeg;base64,/9j/2wBDABcQERQRDhcUEhQaGBcbIjklIh8fIkYyNSk5UkhXVVFIUE5bZoNvW2F8Yk5QcptzfIeLkpSSWG2grJ+OqoOPko3/2wBDARgaGiIeIkMlJUONXlBejY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY3/wAARCAAKABADASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAwT/xAAjEAACAQIEBwAAAAAAAAAAAAABAgMAEQQFEiEUIjJBUWGB/8QAFAEBAAAAAAAAAAAAAAAAAAAAA//EABcRAQADAAAAAAAAAAAAAAAAAAARIkH/2gAMAwEAAhEDEQA/ABy6WCSUq0oAIuobYEAb/abGCE4dbFS2tTpBvov2qXCInFxcq9Pj1T5mqoCEUKCqE2Ft70emir//2Q==",
 ];
 
+type HeroSlide =
+  | { kind: "video"; src: string; poster: string; key: string }
+  | { kind: "image"; src: string; blur: string; key: string };
+
+const keptVideo = HERO_VIDEOS[1];
+
+const SLIDES: HeroSlide[] = [
+  { kind: "image", src: HERO_PHOTOS[0], blur: HERO_BLURS[0], key: "img-0" },
+  {
+    kind: "video",
+    src: keptVideo.src,
+    poster: keptVideo.poster,
+    key: "vid-1222",
+  },
+  { kind: "image", src: HERO_PHOTOS[1], blur: HERO_BLURS[1], key: "img-1" },
+  { kind: "image", src: HERO_PHOTOS[2], blur: HERO_BLURS[2], key: "img-2" },
+];
+
 export const Hero: FC = () => {
   const { t } = useLanguage();
-  const SLIDES = HERO_PHOTOS.map((photo, i) => ({ photo, ...t.hero.slides[i] }));
   const [current, setCurrent] = useState(0);
   const [incomingIndex, setIncomingIndex] = useState<number | null>(null);
   const [isTransitioning, setTransitioning] = useState(false);
-  const slideRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const [videoReady, setVideoReady] = useState(false);
 
-  const goTo = (index: number) => {
-    if (index === current || isTransitioning) return;
+  const slideRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const currentRef = useRef(0);
+  const videoReadyRef = useRef(false);
+  const pendingIndexRef = useRef<number | null>(null);
+  const isTransitioningRef = useRef(false);
+  currentRef.current = current;
+  videoReadyRef.current = videoReady;
+  isTransitioningRef.current = isTransitioning;
+
+  const goToRaw = useCallback((index: number) => {
+    if (index === currentRef.current || isTransitioningRef.current) return;
     const incoming = slideRefs.current[index];
-    const outgoing = slideRefs.current[current];
-    
+    const outgoing = slideRefs.current[currentRef.current];
+
     if (incoming && outgoing) {
       setTransitioning(true);
+      isTransitioningRef.current = true;
       setIncomingIndex(index);
 
       incoming.style.transition = "none";
       incoming.style.clipPath = "circle(0% at 92% 88%)";
       incoming.getBoundingClientRect();
       incoming.style.transition = "";
-      
+
       requestAnimationFrame(() => {
         incoming.style.clipPath = "circle(150% at 92% 88%)";
       });
@@ -55,50 +85,111 @@ export const Hero: FC = () => {
         setCurrent(index);
         setIncomingIndex(null);
         setTransitioning(false);
-      }, 1200);
-
+        isTransitioningRef.current = false;
+      }, TRANSITION_MS);
     } else {
       setCurrent(index);
     }
-  }
+  }, []);
+
+  const goTo = useCallback((index: number) => {
+    const slide = SLIDES[index];
+    if (slide?.kind === "video" && !videoReadyRef.current) {
+      pendingIndexRef.current = index;
+      return;
+    }
+    if (pendingIndexRef.current === index) pendingIndexRef.current = null;
+    goToRaw(index);
+  }, [goToRaw]);
+
+  const markVideoReady = useCallback(() => {
+    if (videoReadyRef.current) return;
+    videoReadyRef.current = true;
+    setVideoReady(true);
+    if (pendingIndexRef.current != null) {
+      const index = pendingIndexRef.current;
+      pendingIndexRef.current = null;
+      goToRaw(index);
+    }
+  }, [goToRaw]);
 
   useEffect(() => {
+    if (SLIDES[current]?.kind === "video") return;
     const id = window.setTimeout(() => {
       goTo((current + 1) % SLIDES.length);
-    }, 6000);
-
+    }, PHOTO_INTERVAL_MS);
     return () => window.clearTimeout(id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [current, goTo]);
+
+  useEffect(() => {
+    const el = videoRef.current;
+    if (!el) return;
+    if (SLIDES[current]?.kind === "video") {
+      el.currentTime = 0;
+      const play = el.play();
+      if (play && typeof play.catch === "function") play.catch(() => {});
+    } else {
+      el.pause();
+    }
   }, [current]);
 
+  useEffect(() => {
+    const el = videoRef.current;
+    if (!el) return;
+    if (el.readyState >= HTMLMediaElement.HAVE_ENOUGH_DATA) markVideoReady();
+    else el.load();
+  }, [markVideoReady]);
+
   return (
-    <div className="relative h-155 w-full overflow-hidden bg-background md:h-180">
+    <div className="relative h-dvh min-h-[100dvh] w-full overflow-hidden bg-background">
       <div>
         {SLIDES.map((slide, i) => (
           <div
-            key={slide.title}
+            key={slide.key}
             ref={(el) => {
               slideRefs.current[i] = el;
             }}
             className="absolute inset-0 [clip-path:circle(150%_at_92%_88%)] transition-[clip-path] duration-1150 ease-[cubic-bezier(0.65,0,0.35,1)]"
             style={{
               zIndex: incomingIndex === i ? 3 : current === i ? 2 : 1,
-              visibility: current === i || incomingIndex === i ? "visible" : "hidden",
+              visibility:
+                slide.kind === "video" || current === i || incomingIndex === i
+                  ? "visible"
+                  : "hidden",
             }}
             aria-hidden={current !== i && incomingIndex !== i}
           >
-            <div className="absolute inset-[-4%] animate-[kenburns_20s_ease-in-out_infinite_alternate]">
-              <Image
-                src={slide.photo}
-                alt={slide.title}
-                fill
-                sizes="100vw"
-                className="object-cover"
-                priority={i === 0}
-                placeholder="blur"
-                blurDataURL={HERO_BLURS[i]}
+            {slide.kind === "video" ? (
+              <video
+                ref={videoRef}
+                className="absolute inset-0 h-full w-full object-cover"
+                src={slide.src}
+                poster={slide.poster}
+                muted
+                playsInline
+                preload="auto"
+                onCanPlayThrough={markVideoReady}
+                onLoadedData={(e) => {
+                  if (e.currentTarget.readyState >= HTMLMediaElement.HAVE_ENOUGH_DATA) {
+                    markVideoReady();
+                  }
+                }}
+                onEnded={() => goToRaw((i + 1) % SLIDES.length)}
               />
-            </div>
+            ) : (
+              <div className="absolute inset-[-4%] animate-[kenburns_20s_ease-in-out_infinite_alternate]">
+                <Image
+                  src={slide.src}
+                  alt=""
+                  fill
+                  sizes="100vw"
+                  className="object-cover"
+                  priority={i === 0}
+                  placeholder="blur"
+                  blurDataURL={slide.blur}
+                />
+              </div>
+            )}
             <div
               className="absolute inset-0"
               style={{
@@ -110,34 +201,9 @@ export const Hero: FC = () => {
               className="absolute inset-0"
               style={{
                 background:
-                  "linear-gradient(0deg, rgba(10,9,20,.92) 0%, rgba(10,9,20,.35) 55%, rgba(10,9,20,.15) 100%)",
+                  "linear-gradient(0deg, rgba(10,9,20,.88) 0%, rgba(10,9,20,.25) 42%, rgba(10,9,20,.12) 100%)",
               }}
             />
-            <div
-              className="absolute top-0 bottom-0 left-0 box-border flex w-[min(980px,90%)] flex-col justify-center pr-5 pl-5 md:w-[min(980px,74%)] md:pr-6 md:pl-(--hero-edge)"
-              style={{ ["--hero-edge" as string]: HERO_EDGE }}
-            >
-              <span className="text-[10px] font-bold tracking-[0.2em] text-foreground uppercase md:text-[11px]">
-                {slide.eyebrow}
-              </span>
-              <h1 className="font-display mt-4.5 mb-1.5 text-[34px] leading-[1.05] font-bold text-foreground italic sm:text-[44px] md:text-[60px]">
-                {slide.title}
-              </h1>
-              <p className="font-display mb-5.5 text-lg font-semibold text-accent-light md:text-2xl">
-                {slide.sub}
-              </p>
-              <p className="mb-6.5 text-[12.5px] text-foreground/58 md:text-[13.5px]">
-                {slide.note}
-              </p>
-              <a
-                href={WHATSAPP_HREF}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-fit cursor-pointer rounded-full bg-linear-to-br from-accent-light to-accent px-7 py-3.5 text-[13.5px] font-bold text-ink transition-colors duration-300 hover:from-accent hover:to-accent-dark"
-              >
-                {slide.cta}
-              </a>
-            </div>
           </div>
         ))}
       </div>
@@ -165,26 +231,61 @@ export const Hero: FC = () => {
       <Sparkles count={16} />
 
       <div
-        className="absolute right-5 bottom-11 z-6 flex items-end gap-2.5 md:right-(--hero-edge)"
+        className="absolute inset-x-0 bottom-0 z-20 px-5 pt-24 pb-28 md:px-12 md:pb-32"
+        style={{
+          background:
+            "linear-gradient(0deg, rgba(10,9,20,.92) 0%, rgba(10,9,20,.55) 55%, transparent 100%)",
+        }}
+      >
+        <p className="mb-1.5 text-center text-[13px] text-[rgba(236,233,247,.55)] md:text-[14px]">
+          {t.lottery.eyebrow}
+        </p>
+        <SeoH1
+          primary
+          className="font-display mb-2.5 text-center text-[28px] font-bold text-foreground md:text-[40px]"
+        >
+          {t.lottery.heading}
+        </SeoH1>
+        <p className="text-center text-[13px] text-[rgba(236,233,247,.5)] md:text-[15px]">
+          {t.lottery.subheading}
+        </p>
+        <div className="mt-5 flex justify-center md:mt-6">
+          <a
+            href="#certificates"
+            aria-label="К марафону подарков"
+            className="inline-flex cursor-pointer items-center justify-center rounded-full border border-foreground/20 bg-background/30 p-2.5 text-foreground/70 transition-colors duration-300 hover:border-accent-light/50 hover:bg-background/55 hover:text-accent-light"
+          >
+            <ChevronDown
+              size={22}
+              strokeWidth={1.8}
+              className="animate-[hero-chevron_1.8s_ease-in-out_infinite]"
+            />
+          </a>
+        </div>
+      </div>
+
+      <div
+        className="absolute right-5 bottom-11 z-30 flex items-end gap-2.5 md:right-(--hero-edge)"
         style={{ ["--hero-edge" as string]: HERO_EDGE }}
       >
         {SLIDES.map((slide, i) => (
           <button
-            key={slide.title}
+            key={`dot-${slide.key}`}
             type="button"
             aria-label={`Слайд ${i + 1}`}
             onClick={() => goTo(i)}
-            className={`w-1 cursor-pointer rounded-b-xs border-0 p-0 transition-[height,background,box-shadow] duration-500 ease-out ${current === i
+            className={`w-1 cursor-pointer rounded-b-xs border-0 p-0 transition-[height,background,box-shadow] duration-500 ease-out ${
+              current === i
                 ? "bg-linear-to-b from-accent to-accent-light shadow-[0_0_12px_var(--accent)]"
                 : "bg-linear-to-b from-foreground/25 to-foreground/50 hover:from-foreground/40 hover:to-foreground/70"
-              }`}
+            }`}
             style={{ height: current === i ? 30 : 16 }}
           />
         ))}
       </div>
 
       <div
-        className="absolute right-5 bottom-25 z-6 flex gap-2.5 md:right-(--hero-edge)"
+        className="absolute right-5 bottom-25 z-30 flex gap-2.5 md:right-(--hero-edge)"
         style={{ ["--hero-edge" as string]: HERO_EDGE }}
       >
         <button
