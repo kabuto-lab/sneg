@@ -29,20 +29,31 @@ const HERO_BLURS = [
 
 type HeroSlide =
   | { kind: "video"; src: string; poster: string; key: string }
-  | { kind: "image"; src: string; blur: string; key: string };
+  | { kind: "image"; src: string; blur: string; key: string; position: string };
 
 const keptVideo = HERO_VIDEOS[1];
 
 const SLIDES: HeroSlide[] = [
-  { kind: "image", src: HERO_PHOTOS[0], blur: HERO_BLURS[0], key: "img-0" },
+  {
+    kind: "image",
+    src: HERO_PHOTOS[0],
+    blur: HERO_BLURS[0],
+    key: "img-wide",
+    position: "center 62%",
+  },
   {
     kind: "video",
     src: keptVideo.src,
     poster: keptVideo.poster,
     key: "vid-1222",
   },
-  { kind: "image", src: HERO_PHOTOS[1], blur: HERO_BLURS[1], key: "img-1" },
-  { kind: "image", src: HERO_PHOTOS[2], blur: HERO_BLURS[2], key: "img-2" },
+  {
+    kind: "image",
+    src: HERO_PHOTOS[1],
+    blur: HERO_BLURS[1],
+    key: "img-portrait",
+    position: "center 42%",
+  },
 ];
 
 export const Hero: FC = () => {
@@ -182,8 +193,9 @@ export const Hero: FC = () => {
                 alt=""
                 fill
                 sizes="100vw"
-                quality={92}
-                className="object-cover object-[center_18%]"
+                quality={93}
+                className="object-cover"
+                style={{ objectPosition: slide.position }}
                 priority={i === 0}
                 placeholder="blur"
                 blurDataURL={slide.blur}
