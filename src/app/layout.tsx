@@ -7,6 +7,7 @@ import { Manrope, Cormorant_Garamond } from "next/font/google";
 import "./globals.css";
 import { LanguageProvider } from "@/lib/i18n/LanguageContext";
 import { AgeGate } from "@/components/AgeGate";
+import { StaticAnnouncementBar } from "@/components/StaticAnnouncementBar";
 
 const manrope = Manrope({
   variable: "--font-manrope",
@@ -77,6 +78,7 @@ ym(105447770,'init',{ssr:true,webvisor:true,clickmap:true,ecommerce:'dataLayer',
         />
       </head>
       <body className="min-h-full flex flex-col justify-between">
+        <StaticAnnouncementBar />
         <noscript><div><img src="https://mc.yandex.ru/watch/105447770" style={{ position: 'absolute', left: '-9999px' }} alt="" /></div></noscript>
         <LanguageProvider>
           <AgeGate />
